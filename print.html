@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>طباعة الروشتة</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:40px;color:#555">جاري تجهيز الروشتة...
+<script>
+(function(){
+  var k='alg_print_'+location.hash.slice(1), h=null;
+  try{ h=localStorage.getItem(k); localStorage.removeItem(k); }catch(e){}
+  if(!h){ document.body.textContent='الروشتة مش موجودة — ارجع للبرنامج واضغط طباعة تاني'; return; }
+  document.open(); document.write(h); document.close();
+  window.onafterprint=function(){ window.close(); };
+  var go=function(){ setTimeout(function(){ window.print(); },300); };
+  if(document.readyState==='complete') go(); else window.addEventListener('load',go);
+})();
+</script></body></html>
