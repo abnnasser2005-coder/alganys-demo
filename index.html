@@ -480,11 +480,14 @@ select option{background:var(--sur2);}
           <label><input type="checkbox" value="HYPERTENSION" onchange="updMH()">HYPERTENSION</label>
           <label><input type="checkbox" value="CARDIAC" onchange="updMH()">CARDIAC</label>
           <label><input type="checkbox" value="THYROID DISORDERS" onchange="updMH()">THYROID DISORDERS</label>
+          <label><input type="checkbox" value="BRONCHIAL ASTHMA" onchange="updMH()">BRONCHIAL ASTHMA</label>
           <label><input type="checkbox" value="HYPERSENSITIVITY" onchange="updMH()">HYPERSENSITIVITY</label>
           <label><input type="checkbox" value="ANTICOAGULANTS" onchange="updMH()">ANTICOAGULANTS</label>
           <label><input type="checkbox" value="OTHER" onchange="updMH()">OTHER</label>
         </div>
         <textarea id="DN-PMH" class="dnta" placeholder="Other: ..." style="min-height:36px;display:none;" oninput="updMH()"></textarea>
+        <div class="dnsec">Past Surgical History</div>
+        <textarea id="DN-PSH" class="dnta" placeholder="العمليات الجراحية السابقة..." style="min-height:40px;" oninput="updMH(true)"></textarea>
       </div>
     </div>
     <div class="dl">
@@ -511,16 +514,11 @@ select option{background:var(--sur2);}
         <div class="card" style="margin-bottom:11px;border-color:rgba(255,209,102,.2);">
           <div class="ct" style="color:var(--warn);margin-bottom:8px;">🔒 ملاحظات الدكتور <span style="font-size:10px;font-weight:400;color:var(--mu);">(سرية — لا تُطبع)</span></div>
           <div class="dnbar" id="DN-BAR">
-            <button type="button" class="dnb" data-k="psh" onclick="togDN('psh')">Past Surgical History</button>
             <button type="button" class="dnb" data-k="cc" onclick="togDN('cc')">Complaint</button>
             <button type="button" class="dnb" data-k="exam" onclick="togDN('exam')">Exam</button>
             <button type="button" class="dnb" data-k="lab" onclick="togDN('lab')">Labs</button>
             <button type="button" class="dnb" data-k="rad" onclick="togDN('rad')">Radiology</button>
             <button type="button" class="dnb" data-k="operation" onclick="togDN('operation')">Operation</button>
-          </div>
-          <div class="dnp" id="DNP-psh">
-            <div class="dnsec">Past Surgical History</div>
-            <textarea id="DN-PSH" class="dnta" placeholder="العمليات الجراحية السابقة..."></textarea>
           </div>
           <div class="dnp" id="DNP-cc">
             <div class="dnsec">Complaint</div>
@@ -2374,7 +2372,7 @@ function collectDocNotes(){
   return JSON.stringify(p.docNotes)!==before;
 }
 
-const DNK=['psh','cc','exam','lab','rad','operation'];
+const DNK=['cc','exam','lab','rad','operation'];
 function dnHas(k){ const t=document.getElementById('DN-'+k.toUpperCase()); if(t&&t.value.trim()) return true;
   if((k==='lab'||k==='rad')&&CID&&DB.patients[CID]) return (DB.patients[CID].media||[]).some(m=>(m.cat||'')===k); return false; }
 function updDNDots(){ DNK.forEach(k=>{ const b=document.querySelector('.dnb[data-k="'+k+'"]'); if(b) b.classList.toggle('has',dnHas(k)); }); }
@@ -2387,6 +2385,7 @@ function updMH(noSave){
   const other=document.getElementById('DN-PMH');
   other.style.display=sel.includes('OTHER')?'block':'none';
   const tags=sel.filter(x=>x!=='OTHER'); if(sel.includes('OTHER')&&other.value.trim()) tags.push(other.value.trim());
+  const psh=document.getElementById('DN-PSH'); if(psh&&psh.value.trim()) tags.push('PSH: '+psh.value.trim());
   document.getElementById('MH-SUM').innerHTML=tags.length?tags.map(t=>`<span style="background:rgba(220,38,38,.1);color:#dc2626;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;">${esc(t)}</span>`).join(''):'<span style="font-size:11px;color:var(--mu);">No history</span>';
   if(!noSave) autoSaveNotes();
 }
@@ -3035,7 +3034,7 @@ function drugAC(input, rowId){
   const q=input.value.trim().toLowerCase(); const list=document.getElementById('acD-'+rowId);
   if(!list)return;
   if(!q||!CFG.drugCatalog.length){list.style.display='none';return;}
-  const m=CFG.drugCatalog.filter(d=>d.name.toLowerCase().includes(q));
+  const m=CFG.drugCatalog.filter(d=>d.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
   if(!m.length){list.style.display='none';return;}
   list.style.display='block';
   list.innerHTML=m.map(d=>`<div style="padding:7px 11px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--bor);" onmousedown="selectDrug('${rowId}','${d.name.replace(/'/g,"\\'")}')">${d.name}${d.concentrations&&d.concentrations.length?` <span style="font-size:10px;color:var(--mu);">${d.concentrations.join(', ')}</span>`:''}${d.times&&d.times.length?` <span style="font-size:10px;color:var(--ac3);">⏱ ${d.times[0]}</span>`:''}</div>`).join('');
