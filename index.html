@@ -65,6 +65,14 @@ body::before{content:none;}
 .mhx label:has(input:checked){border-color:var(--warn);color:var(--warn);background:rgba(255,209,102,.1);}
 .dnsec{font-size:12px;font-weight:900;color:var(--warn);direction:ltr;text-align:left;margin:8px 0 4px;}
 .dnta{border-color:rgba(255,209,102,.2)!important;min-height:52px;}
+.dnbar{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;}
+.dnb{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.1);color:var(--warn);font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:.2s;}
+.dnb::after{content:"▾";font-size:10px;}
+.dnb.on{border-color:var(--warn);background:rgba(255,209,102,.22);}
+.dnb.on::after{content:"▴";}
+.dnb.has::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0;}
+.dnp{display:none;margin-top:8px;}
+.dnp.on{display:block;}
 .upb{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--bor);border-radius:9px;padding:9px;cursor:pointer;font-size:12px;color:var(--mu);font-weight:700;margin-top:5px;}
 .upb:hover{border-color:var(--ac);color:var(--ac);}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:6px;}
@@ -502,24 +510,42 @@ select option{background:var(--sur2);}
       <div>
         <div class="card" style="margin-bottom:11px;border-color:rgba(255,209,102,.2);">
           <div class="ct" style="color:var(--warn);margin-bottom:8px;">🔒 ملاحظات الدكتور <span style="font-size:10px;font-weight:400;color:var(--mu);">(سرية — لا تُطبع)</span></div>
-          <div class="dnsec" style="margin-top:0;">Past Surgical History</div>
-          <textarea id="DN-PSH" class="dnta" placeholder="العمليات الجراحية السابقة..."></textarea>
-          <div style="border-top:3px double var(--bor);margin:12px 0 4px;"></div>
-          <div class="dnsec">Complaint</div>
-          <textarea id="DN-CC" class="dnta" placeholder="الشكوى الرئيسية..."></textarea>
-          <div class="dnsec">Exam</div>
-          <textarea id="DN-EXAM" class="dnta" placeholder="نتائج الفحص السريري..."></textarea>
-          <div class="dnsec">Investigations</div>
-          <div style="font-size:11px;font-weight:700;color:var(--mu);direction:ltr;text-align:left;">• Labs</div>
-          <textarea id="DN-LAB" class="dnta" placeholder="نتائج التحاليل..."></textarea>
-          <label class="upb"><input type="file" accept="image/*,application/pdf" multiple onchange="uploadMedia(event,'lab')" style="display:none;" />📁 اضغط لرفع صور التحاليل</label>
-          <div id="MTHUMB-LAB" class="mgrid"></div>
-          <div style="font-size:11px;font-weight:700;color:var(--mu);direction:ltr;text-align:left;margin-top:8px;">• Radiology</div>
-          <textarea id="DN-RAD" class="dnta" placeholder="نتائج الأشعة..."></textarea>
-          <label class="upb"><input type="file" accept="image/*,application/pdf" multiple onchange="uploadMedia(event,'rad')" style="display:none;" />📁 اضغط لرفع صور الأشعة</label>
-          <div id="MTHUMB-RAD" class="mgrid"></div>
-          <div class="dnsec">Operation</div>
-          <textarea id="DN-OPERATION" class="dnta" placeholder="تفاصيل العملية الجراحية (لو فيه)..." style="min-height:40px;"></textarea>
+          <div class="dnbar" id="DN-BAR">
+            <button type="button" class="dnb" data-k="psh" onclick="togDN('psh')">Past Surgical History</button>
+            <button type="button" class="dnb" data-k="cc" onclick="togDN('cc')">Complaint</button>
+            <button type="button" class="dnb" data-k="exam" onclick="togDN('exam')">Exam</button>
+            <button type="button" class="dnb" data-k="lab" onclick="togDN('lab')">Labs</button>
+            <button type="button" class="dnb" data-k="rad" onclick="togDN('rad')">Radiology</button>
+            <button type="button" class="dnb" data-k="operation" onclick="togDN('operation')">Operation</button>
+          </div>
+          <div class="dnp" id="DNP-psh">
+            <div class="dnsec">Past Surgical History</div>
+            <textarea id="DN-PSH" class="dnta" placeholder="العمليات الجراحية السابقة..."></textarea>
+          </div>
+          <div class="dnp" id="DNP-cc">
+            <div class="dnsec">Complaint</div>
+            <textarea id="DN-CC" class="dnta" placeholder="الشكوى الرئيسية..."></textarea>
+          </div>
+          <div class="dnp" id="DNP-exam">
+            <div class="dnsec">Exam</div>
+            <textarea id="DN-EXAM" class="dnta" placeholder="نتائج الفحص السريري..."></textarea>
+          </div>
+          <div class="dnp" id="DNP-lab">
+            <div class="dnsec">Labs</div>
+            <textarea id="DN-LAB" class="dnta" placeholder="نتائج التحاليل..."></textarea>
+            <label class="upb"><input type="file" accept="image/*,application/pdf" multiple onchange="uploadMedia(event,'lab')" style="display:none;" />📁 اضغط لرفع صور أو PDF التحاليل</label>
+            <div id="MTHUMB-LAB" class="mgrid"></div>
+          </div>
+          <div class="dnp" id="DNP-rad">
+            <div class="dnsec">Radiology</div>
+            <textarea id="DN-RAD" class="dnta" placeholder="نتائج الأشعة..."></textarea>
+            <label class="upb"><input type="file" accept="image/*,application/pdf" multiple onchange="uploadMedia(event,'rad')" style="display:none;" />📁 اضغط لرفع صور أو PDF الأشعة</label>
+            <div id="MTHUMB-RAD" class="mgrid"></div>
+          </div>
+          <div class="dnp" id="DNP-operation">
+            <div class="dnsec">Operation</div>
+            <textarea id="DN-OPERATION" class="dnta" placeholder="تفاصيل العملية الجراحية (لو فيه)..." style="min-height:40px;"></textarea>
+          </div>
           <div style="font-size:10px;color:var(--mu);margin-top:6px;">💾 الملاحظات بتتحفظ لوحدها، ومع زرار الحفظ اللي تحت</div>
         </div>
       <div class="card">
@@ -2333,7 +2359,7 @@ function renderDoc(){
   document.querySelectorAll('#DN-MHX input').forEach(c=>c.checked=mh.includes(c.value));
   document.getElementById('MH-PANEL').style.display='none'; updMH(true);
   if(!p.media)p.media=[];
-  renderMedia(); renderHist(); renderPrevBox(); initDrugs();
+  renderMedia(); renderHist(); renderPrevBox(); initDrugs(); openFilledDN();
 }
 
 // بينقل الملاحظات من الخانات لبيانات المريض — بيرجع true لو اتغيرت
@@ -2348,6 +2374,13 @@ function collectDocNotes(){
   return JSON.stringify(p.docNotes)!==before;
 }
 
+const DNK=['psh','cc','exam','lab','rad','operation'];
+function dnHas(k){ const t=document.getElementById('DN-'+k.toUpperCase()); if(t&&t.value.trim()) return true;
+  if((k==='lab'||k==='rad')&&CID&&DB.patients[CID]) return (DB.patients[CID].media||[]).some(m=>(m.cat||'')===k); return false; }
+function updDNDots(){ DNK.forEach(k=>{ const b=document.querySelector('.dnb[data-k="'+k+'"]'); if(b) b.classList.toggle('has',dnHas(k)); }); }
+function setDN(k,on){ const p=document.getElementById('DNP-'+k), b=document.querySelector('.dnb[data-k="'+k+'"]'); if(!p||!b) return; p.classList.toggle('on',on); b.classList.toggle('on',on); }
+function togDN(k){ const p=document.getElementById('DNP-'+k); const on=!p.classList.contains('on'); setDN(k,on); if(on){ const t=document.getElementById('DN-'+k.toUpperCase()); if(t) t.focus(); } }
+function openFilledDN(){ DNK.forEach(k=>setDN(k,dnHas(k))); updDNDots(); }
 function togMH(){ const pn=document.getElementById('MH-PANEL'); pn.style.display=pn.style.display==='none'?'block':'none'; }
 function updMH(noSave){
   const sel=[...document.querySelectorAll('#DN-MHX input:checked')].map(c=>c.value);
@@ -2359,7 +2392,7 @@ function updMH(noSave){
 }
 let _notesTimer=null;
 function autoSaveNotes(){ clearTimeout(_notesTimer); _notesTimer=setTimeout(()=>{ if(CID&&collectDocNotes()) saveAll(); },1500); }
-document.addEventListener('input',e=>{ if(e.target.closest&&e.target.closest('.dnta')&&e.target.id!=='DN-PMH') autoSaveNotes(); });
+document.addEventListener('input',e=>{ if(e.target.closest&&e.target.closest('.dnta')&&e.target.id!=='DN-PMH'){ autoSaveNotes(); updDNDots(); } });
 function saveDocNotes(){
   if(!CID)return;
   collectDocNotes();
@@ -2913,7 +2946,7 @@ function renderMedia(){
   const box=(elId,want)=>{ const el=document.getElementById(elId); if(!el)return 0;
     const items=p.media.map((m,i)=>[m,i]).filter(([m])=>want(m.cat||''));
     el.innerHTML=items.map(([m,i])=>thumbHtml(m,i)).join(''); return items.length; };
-  box('MTHUMB-LAB',c=>c==='lab'); box('MTHUMB-RAD',c=>c==='rad');
+  box('MTHUMB-LAB',c=>c==='lab'); box('MTHUMB-RAD',c=>c==='rad'); updDNDots();
   const n=box('MTHUMB',c=>c!=='lab'&&c!=='rad');
   const oc=document.getElementById('MOTHER-CARD'); if(oc) oc.style.display=n?'block':'none';
 }
